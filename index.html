@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN" class="mj-wait">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob: https: http:; object-src 'self' blob: https: http:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Maths Study Hub</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f4f6fd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1121" media="(prefers-color-scheme: dark)">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/early.js"></script>
+<script src="vendor/marked.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" id="skip">跳到正文</a>
+<div class="shell">
+  <aside class="rail" id="rail" aria-label="导航">
+    <a class="brand" href="#/">
+      <span class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.5c-2.6-1.4-4.2.3-4.5 3.2l-1 9c-.3 2.7-1.8 4.2-4.2 2.8"/><path d="M8 11.5h7.5"/></svg></span>
+      <span><b>Maths Study Hub</b><span id="brand-sub"></span></span>
+    </a>
+    <nav class="nav" id="nav-main" aria-label="页面"></nav>
+    <div>
+      <div class="label" id="nav-courses-label" style="padding:0 10px 4px" hidden>科目 Subjects</div>
+      <nav class="nav" id="nav-courses" aria-label="科目"></nav>
+    </div>
+    <div class="prefs">
+      <div class="label" id="lab-theme">外观</div>
+      <div class="seg" id="theme-seg" role="group" aria-labelledby="lab-theme"></div>
+      <div class="label" id="lab-size">字号</div>
+      <div class="seg" id="size-seg" role="group" aria-labelledby="lab-size"></div>
+    </div>
+    <div class="rail-foot" id="rail-foot"></div>
+  </aside>
+  <div style="min-width:0">
+    <div class="topbar">
+      <button class="btn small" id="menu-btn" type="button" aria-controls="rail" aria-expanded="false">菜单</button>
+      <b id="topbar-title">Maths Study Hub</b>
+      <span id="topbar-level"></span>
+    </div>
+    <main class="main" id="main" tabindex="-1">
+      <div class="wrap"><p class="muted">正在打开…</p><noscript><p>这个网站需要打开 JavaScript。</p></noscript></div>
+    </main>
+  </div>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+</body>
+</html>
