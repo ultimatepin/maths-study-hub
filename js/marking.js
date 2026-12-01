@@ -15,10 +15,10 @@ export function parseCode(code) {
   let s = raw.replace(/[√✓]/g, "FT").toUpperCase();
   const tags = [];
   for (const t of TAGS) { const re = new RegExp(`(^|[^A-Z])${t}(?![A-Z])|(\\d)${t}(?![A-Z])`, "g"); if (re.test(s)) { tags.push(t); s = s.replace(re, "$1$2 "); } }
-  const dep = /\bDEP\b|\bD(?=[MB]\d?)/.test(s) || /^\*?D[MB]/.test(s.trim());
+  const dep = /\bDEP\b|\bD+(?=[MB]\d?)/.test(s) || /^\*?D+[MB]/.test(s.trim());
   const star = /\*/.test(s);
   s = s.replace(/\bDEP\b/g, "");
-  const m = s.match(/D?([MAB])\s*(\d+)?/), digits = s.match(/(\d+)/);
+  const m = s.match(/D*([MAB])\s*(\d+)?/), digits = s.match(/(\d+)/);
   const letter = m ? m[1] : null;
   const n = letter && m[2] ? +m[2] : digits ? +digits[1] : 1;
   const kind = letter === "M" ? (dep ? "DM" : "M") : letter === "B" ? (dep ? "DB" : "B") : letter === "A" ? "A" : "B";
@@ -38,6 +38,9 @@ export function blocked(rows, ticks, i) {
   const r = rows[i], got = j => Number(ticks[j] || 0) > 0;
   const above = rows.slice(0, i).filter(x => (x.part ?? null) === (r.part ?? null));
   if (r.needs === "prev" && above.length && !got(above.at(-1).i)) return { row: above.at(-1).i, zh: `这一分要求上一行 ${above.at(-1).label} 已经拿到。` };
+  // "all": every mark above in this part; [1, 3]: those rows of the part, counted from 1
+  const miss = (r.needs === "all" ? above : Array.isArray(r.needs) ? above.filter((_, k) => r.needs.includes(k + 1)) : []).find(x => !got(x.i));
+  if (miss) return { row: miss.i, zh: r.needs === "all" ? `这一分要求本问前面的分全部拿到，还差 ${miss.label}。` : `这一分要求前面的 ${miss.label} 已经拿到。` };
   if (r.indep) return null;
   if (r.kind === "A") {
     const ms = above.filter(x => x.kind === "M" || x.kind === "DM");
