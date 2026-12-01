@@ -38,6 +38,11 @@ export function blocked(rows, ticks, i) {
   const r = rows[i], got = j => Number(ticks[j] || 0) > 0;
   const above = rows.slice(0, i).filter(x => (x.part ?? null) === (r.part ?? null));
   if (r.needs === "prev" && above.length && !got(above.at(-1).i)) return { row: above.at(-1).i, zh: `这一分要求上一行 ${above.at(-1).label} 已经拿到。` };
+  // [[1, 2]]: at least one of those rows, instead of the usual rule
+  if (Array.isArray(r.needs) && Array.isArray(r.needs[0])) {
+    const any = above.filter((_, k) => r.needs[0].includes(k + 1));
+    return any.length && !any.some(x => got(x.i)) ? { row: any.at(-1).i, zh: `这一分要求前面的 ${any.map(x => x.label).join(" 或 ")} 至少拿到一个。` } : null;
+  }
   // "all": every mark above in this part; [1, 3]: those rows of the part, counted from 1
   const miss = (r.needs === "all" ? above : Array.isArray(r.needs) ? above.filter((_, k) => r.needs.includes(k + 1)) : []).find(x => !got(x.i));
   if (miss) return { row: miss.i, zh: r.needs === "all" ? `这一分要求本问前面的分全部拿到，还差 ${miss.label}。` : `这一分要求前面的 ${miss.label} 已经拿到。` };

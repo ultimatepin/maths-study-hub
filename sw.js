@@ -1,7 +1,7 @@
 /* Service worker: network first with a 4 s limit, then the copy from the last visit. Keeps the app shell and encrypted
    content only: never a plain content file, never anything from another site (PDFs included).
    VERSION names the shell cache: change it with every deployment of the shell (the build may replace the line). */
-const VERSION = "2026-12-01.1838";
+const VERSION = "2026-12-01.1934";
 const SHELL = "mathshub-shell-" + VERSION, CONTENT = "mathshub-content", WAIT = 4000;
 const FILES = ["./", "css/app.css", "icon.svg", "manifest.webmanifest", "vendor/marked.min.js", "vendor/mathjax/tex-svg-full.js",
   ...["early", "main", "app", "core", "util", "expr", "answers", "reading", "marking", "store", "data", "readiness", "router", "terms", "plots", "questions", "lesson", "notes", "tests", "papers", "pack", "lock", "idb", "today", "course", "readpage", "marks", "refpage", "datapage"].map(f => `js/${f}.js`)];
@@ -32,7 +32,7 @@ self.addEventListener("fetch", e => {
   const [name, key] = p;
   e.respondWith((async () => {
     const cache = await caches.open(name);
-    const net = fetch(e.request).then(r => { if (r.status === 200 && r.type === "basic" && !r.redirected) e.waitUntil(cache.put(key, r.clone()).catch(() => {})); return r; });
+    const net = fetch(e.request).then(r => { if (r.status === 200 && r.type === "basic" && !r.redirected && !(name === CONTENT && /^text\/html/i.test(r.headers.get("content-type") || ""))) e.waitUntil(cache.put(key, r.clone()).catch(() => {})); return r; });
     let timer;
     const late = new Promise(ok => { timer = setTimeout(ok, WAIT, "late"); });
     const first = await Promise.race([net.catch(() => "failed"), late]);

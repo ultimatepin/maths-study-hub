@@ -16,7 +16,10 @@ export const BASE = baseOf();
 async function read(path) {
   const locked = Lock.state === "open", r = await fetch(BASE + path + (locked ? ".enc" : ""));
   if (!r.ok) return null;
-  return locked ? JSON.parse(await decrypt(Lock.key, path, await r.arrayBuffer())) : r.json();
+  if (!locked) return r.json();
+  try { return JSON.parse(await decrypt(Lock.key, path, await r.arrayBuffer())); } catch { /* a damaged copy, e.g. from a cache on the way: ask the server once more */ }
+  const again = await fetch(BASE + path + ".enc", { cache: "reload" });
+  return again.ok ? JSON.parse(await decrypt(Lock.key, path, await again.arrayBuffer())) : null;
 }
 const pending = new Map();
 export function loadJSON(path) {
