@@ -1,7 +1,7 @@
 /* Service worker: network first with a 4 s limit, then the copy from the last visit. Keeps the app shell and encrypted
    content only: never a plain content file, never anything from another site (PDFs included).
    VERSION names the shell cache: change it with every deployment of the shell (the build may replace the line). */
-const VERSION = "2026-12-02.1636";
+const VERSION = "2026-12-02.1909";
 const SHELL = "mathshub-shell-" + VERSION, CONTENT = "mathshub-content", WAIT = 4000;
 const FILES = ["./", "css/app.css", "icon.svg", "manifest.webmanifest", "vendor/marked.min.js", "vendor/mathjax/tex-svg-full.js",
   ...["early", "main", "app", "core", "util", "expr", "answers", "reading", "marking", "store", "data", "readiness", "router", "terms", "plots", "questions", "lesson", "notes", "tests", "papers", "pack", "lock", "idb", "today", "course", "readpage", "marks", "refpage", "datapage"].map(f => `js/${f}.js`)];
