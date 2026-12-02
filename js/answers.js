@@ -310,7 +310,10 @@ function judgeOne(v, item, want, spec) {
   if (spec.exact) return item.dec && (item.sig === null || item.sig >= 2) && (coarse(v, want, item) || Math.abs(v - want) <= Math.max(tol, 0.005 * Math.abs(want))) ? "form" : "wrong";
   if (rounds) {
     if (roundedOk(v, want, spec, item)) return "right";
-    if (tol && Math.abs(v - want) <= tol + 1e-12) return enough(item, spec) ? "right" : "accuracy";
+    // a tolerance of about half a unit in the last required figure only says "rounded": a value inside it that rounds
+    // differently is not accepted; a wider tolerance is an accepted range stated by the scheme
+    const unit = spec.dp !== undefined && spec.dp !== null ? 10 ** -spec.dp : want ? 10 ** (Math.floor(Math.log10(Math.abs(roundSig(want, spec.sf)))) - spec.sf + 1) : 0;
+    if (tol && Math.abs(v - want) <= tol + 1e-12) return !enough(item, spec) ? "accuracy" : tol > 0.6 * unit ? "right" : "accuracy";
     if (rel && Math.abs(v - want) <= rel + 1e-12) return "accuracy";
   } else {
     if (Math.abs(v - want) <= Math.max(tol, rel) + 1e-12) return "right";
